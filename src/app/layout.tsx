@@ -7,14 +7,21 @@ import ScrollToTop from "@/components/ScrollToTop";
 import ShopChrome from "@/components/layout/ShopChrome";
 import { SITE } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
-    default: `${SITE.name} | ${SITE.tagline}`,
+    default: `${SITE.shortName} | Mobile Toilet Hire`,
     template: `%s | ${SITE.name}`,
   },
-  description: `${SITE.name} — ${SITE.tagline}. Genuine auto parts in Kenya.`,
-  icons: [{ rel: "icon", type: "image/svg+xml", url: "/static/img/favicon.svg" }],
-  openGraph: { title: SITE.name, description: SITE.tagline, type: "website", siteName: SITE.name },
+  description: `${SITE.shortName} mobile toilet hire. Get in touch to discuss availability and arrange facilities for your event or work site.`,
+  icons: [{ rel: "icon", type: "image/svg+xml", url: "/static/img/mobile-toilet-icon.svg" }],
+  openGraph: {
+    title: `${SITE.shortName} | Mobile Toilet Hire`,
+    description: "Mobile toilet hire enquiries for events, work sites, and private functions.",
+    type: "website",
+    siteName: SITE.name,
+  },
 };
 
 export const viewport: Viewport = {
@@ -29,8 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css?family=Raleway:400,700&display=swap" rel="stylesheet" />
-        {/* The original compiled theme (Bootstrap 4 + Regulus/Oscar theme) served verbatim from /public */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
+        {/* Existing shared styles are retained for the admin area and legacy routes. */}
         <link type="text/css" href="/static/webpack_bundles/main.css" rel="stylesheet" />
         <link type="text/css" href="/static/app.css" rel="stylesheet" />
       </head>

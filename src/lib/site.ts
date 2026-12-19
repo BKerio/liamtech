@@ -2,7 +2,7 @@ export const SITE = {
   name: "LiamTech Enterprise Limited",
   shortName: "LiamTech",
   legalName: "LiamTech Enterprise Limited",
-  tagline: "Innovating Your Future",
+  tagline: "Mobile Toilet Hire",
   phoneDisplay: "0701630805",
   phoneTel: "+254701630805",
   whatsapp: "254701630805",
