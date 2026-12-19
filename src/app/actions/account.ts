@@ -6,14 +6,12 @@ import prisma from "@/lib/prisma";
 import { createSession, destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
 import { mergeAnonymousBasket } from "@/lib/basket";
 import { echo, type FormState } from "@/lib/forms";
+import { safeRedirectPath } from "@/lib/redirects";
 
 export type { FormState };
 
-/** Only allow same-site relative redirects. */
-const safeNext = (v: FormDataEntryValue | null) => {
-  const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") ? s : "/accounts/";
-};
+/** Bcrypt hash of a random string: compared against when the email is unknown so response time doesn't reveal which emails have accounts. */
+const DUMMY_HASH = "$2a$10$DC/wmGHq4FpvJD.5rjhKU.MTnLOpiO8IPtJUIWA2BNbLKwEoZc7sK";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
@@ -24,12 +22,13 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors, values: echo(form) };
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-  if (!user || !(await verifyPassword(parsed.data.password, user.hashedPassword))) {
+  const ok = await verifyPassword(parsed.data.password, user?.hashedPassword ?? DUMMY_HASH);
+  if (!user || !ok) {
     return { values: echo(form), message: "Please enter a correct username and password. Note that both fields may be case-sensitive." };
   }
   await mergeAnonymousBasket(user.id);
   await createSession(user.id);
-  redirect(safeNext(form.get("next")));
+  redirect(safeRedirectPath(form.get("next")));
 }
 
 export async function logout() {

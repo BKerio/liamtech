@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
 import { LoginForm } from "@/components/forms/AccountForms";
 import { getCurrentUser } from "@/lib/auth";
+import { safeRedirectPath } from "@/lib/redirects";
 
 export const metadata: Metadata = { title: "Login" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/accounts/";
-  if (await getCurrentUser()) redirect(safeNext);
+  if (await getCurrentUser()) redirect(safeRedirectPath(next));
   return (
     <div className="container">
       <Breadcrumb items={[{ name: "Login" }]} />
