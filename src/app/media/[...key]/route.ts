@@ -1,6 +1,15 @@
 import { GetObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
 import { ASSETS_BUCKET, MEDIA_PREFIX, s3 } from "@/lib/storage";
 
+/** decodeURIComponent that returns null on malformed input ("%E0%A4%A") instead of throwing a 500. */
+function safeDecode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Serves /media/** (product, brand, banner and store images) from the private Neon
  * Object Storage bucket. URLs stored in Postgres stay "/media/…"; objects are
@@ -8,10 +17,12 @@ import { ASSETS_BUCKET, MEDIA_PREFIX, s3 } from "@/lib/storage";
  */
 export async function GET(req: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const { key } = await params;
-  if (!key.length || key.some((s) => s === ".." || s === "." || s === "")) {
+  const segments = key.map(safeDecode);
+  // Validate after decoding so "%2e%2e" or an encoded "/" can't smuggle in a traversal segment.
+  if (!segments.length || segments.some((s) => s === null || s === ".." || s === "." || s === "" || /[/\\]/.test(s))) {
     return new Response("Not found", { status: 404 });
   }
-  const objectKey = MEDIA_PREFIX + key.map(decodeURIComponent).join("/");
+  const objectKey = MEDIA_PREFIX + segments.join("/");
 
   try {
     const obj = await s3.send(
@@ -24,6 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
     const headers = new Headers({
       "Content-Type": obj.ContentType ?? "application/octet-stream",
       "Cache-Control": obj.CacheControl ?? "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
     });
     if (obj.ETag) headers.set("ETag", obj.ETag);
     if (obj.ContentLength != null) headers.set("Content-Length", String(obj.ContentLength));
