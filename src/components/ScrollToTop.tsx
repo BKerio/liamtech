@@ -20,7 +20,13 @@ export default function ScrollToTop() {
 
   useLayoutEffect(() => {
     const hash = window.location.hash.slice(1);
-    const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
+    let id = hash;
+    try {
+      id = decodeURIComponent(hash);
+    } catch {
+      // malformed escape (e.g. "#100%") — fall back to the raw hash
+    }
+    const target = id ? document.getElementById(id) : null;
     if (target) target.scrollIntoView();
     else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, search]);
