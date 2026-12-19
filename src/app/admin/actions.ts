@@ -37,6 +37,17 @@ function fail(path: string, err: string): never {
 }
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Site-relative paths or http(s) URLs only — blocks javascript:, data: and similar schemes in rendered links. */
+function isSafeHref(href: string) {
+  if (href.startsWith("/")) return href[1] !== "/" && href[1] !== "\\";
+  try {
+    const { protocol } = new URL(href);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 async function uploadOrFail(file: File, back: string) {
   try {
     return await uploadImage(file);
@@ -230,11 +241,13 @@ export async function saveBanner(form: FormData) {
     : bool(form, "removeMobile")
       ? null
       : optStr(form, "currentMobileImage");
+  const href = optStr(form, "href");
+  if (href && !isSafeHref(href)) fail(back, "Link must be a site path (e.g. /contact/) or an http(s):// URL.");
   const data = {
     placement,
     image: image!,
     mobileImage,
-    href: optStr(form, "href"),
+    href,
     alt: str(form, "alt"),
     caption: optStr(form, "caption"),
     position: int(form, "position") ?? 0,
@@ -295,7 +308,7 @@ export async function moveHomeSectionItem(form: FormData) {
   const id = int(form, "id");
   const dir = str(form, "dir");
   const item = id ? await prisma.homeSectionItem.findUnique({ where: { id } }) : null;
-  if (!item) done("/admin/home/", "Item not found.");
+  if (!item) fail("/admin/home/", "Item not found.");
   const siblings = await prisma.homeSectionItem.findMany({ where: { sectionId: item.sectionId }, orderBy: { position: "asc" } });
   const i = siblings.findIndex((s) => s.id === item.id);
   const j = dir === "up" ? i - 1 : i + 1;
