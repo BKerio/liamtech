@@ -58,6 +58,11 @@ export async function placeOrder(_: FormState, form: FormData): Promise<FormStat
   const { total } = basketTotals(basket);
   const d = parsed.data;
 
+  if (d.method === "pickup") {
+    const store = await prisma.store.findUnique({ where: { id: d.storeId }, select: { id: true } });
+    if (!store) return { errors: { storeId: ["Please choose a store."] }, values: echo(form) };
+  }
+
   const order = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({
       data: {
