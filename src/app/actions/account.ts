@@ -40,7 +40,10 @@ export async function logout() {
 const profileSchema = z.object({
   firstName: z.string().trim().max(255),
   lastName: z.string().trim().max(255),
-  phone: z.string().trim().max(30),
+  phone: z
+    .string()
+    .transform((s) => s.replace(/[\s-]/g, ""))
+    .pipe(z.union([z.literal(""), z.string().regex(/^(\+?254|0)[17]\d{8}$/, "Enter a valid Kenyan phone number, e.g. 0712 345678.")])),
 });
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
