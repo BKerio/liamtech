@@ -42,6 +42,11 @@ export async function getCurrentUser() {
     where: { token },
     include: { user: true },
   });
-  if (!session || session.expiresAt < new Date()) return null;
+  if (!session) return null;
+  if (session.expiresAt < new Date()) {
+    // Expired: remove it so stale sessions don't pile up in the table.
+    await prisma.session.deleteMany({ where: { token } });
+    return null;
+  }
   return session.user;
 }
