@@ -356,6 +356,9 @@ export async function saveStore(form: FormData) {
   if (!name || !region) fail(back, "Name and region are required.");
   if (!SLUG_RE.test(slug)) fail(back, "Slug may only contain lowercase letters, numbers and dashes.");
 
+  const email = optStr(form, "email");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(back, "Enter a valid store email address.");
+
   // "Monday: 08:00 - 17:00" per line
   const hours = lines(form, "hours").map((l) => {
     const [day, ...rest] = l.split(":");
@@ -373,7 +376,7 @@ export async function saveStore(form: FormData) {
     region,
     address: lines(form, "address"),
     phones: lines(form, "phones"),
-    email: optStr(form, "email"),
+    email,
     hours,
     lat: Number.isFinite(lat) ? lat : null,
     lng: Number.isFinite(lng) ? lng : null,
