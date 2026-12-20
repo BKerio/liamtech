@@ -42,7 +42,11 @@ export async function getBasket() {
   const id = (await cookies()).get(BASKET_COOKIE)?.value;
   if (!id) return null;
   const b = await prisma.basket.findUnique({ where: { id }, include: lineInclude });
-  return b && b.status === "open" ? b : null;
+  if (!b || b.status !== "open") return null;
+  // A basket that belongs to an account is only usable while signed in as that account,
+  // so the next person on a shared computer can't see or check out someone else's basket.
+  if (b.userId && b.userId !== user?.id) return null;
+  return b;
 }
 
 /** Gets or creates the open basket. Sets a cookie — server actions / route handlers only. */
