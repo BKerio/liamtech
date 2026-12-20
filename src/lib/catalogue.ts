@@ -94,7 +94,8 @@ export function parseBrowseQuery(sp: SP, defaultSort: string): BrowseQuery {
     inStock: one(sp.in_stock) === "True",
     sortBy: one(sp.sort_by) || defaultSort,
     perPage,
-    page: Math.max(1, int(one(sp.page)) ?? 1),
+    // Upper bound keeps skip = (page - 1) * perPage inside what Postgres/Prisma accept.
+    page: Math.min(10_000, Math.max(1, int(one(sp.page)) ?? 1)),
     categoryId: int(one(sp.category)),
     make: int(one(sp.make)),
     model: int(one(sp.model)),
