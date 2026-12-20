@@ -283,6 +283,8 @@ export async function addHomeSectionItem(form: FormData) {
     where: { OR: [{ sku: { equals: ref, mode: "insensitive" } }, { slug: ref }] },
   });
   if (!product) fail(back, `No product with SKU or slug "${ref}".`);
+  const already = await prisma.homeSectionItem.findFirst({ where: { sectionId, productId: product.id } });
+  if (already) fail(back, `"${product.name}" is already in this section.`);
   const last = await prisma.homeSectionItem.aggregate({ where: { sectionId }, _max: { position: true } });
   await prisma.homeSectionItem.create({
     data: { sectionId, productId: product.id, position: (last._max.position ?? -1) + 1 },
