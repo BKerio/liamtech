@@ -51,7 +51,7 @@ export async function updateOrderStatus(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
   const status = str(form, "status");
-  const back = `/admin/orders/${id}/`;
+  const back = id ? `/admin/orders/${id}/` : "/admin/orders/";
   if (!id || !(ORDER_STATUSES as readonly string[]).includes(status)) fail(back, "Invalid status.");
   await prisma.order.update({ where: { id }, data: { status } });
   done(back, `Order marked ${status}.`);
