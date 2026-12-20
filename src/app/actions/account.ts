@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { cookies } from "next/headers";
+import { BASKET_COOKIE } from "@/lib/basket";
 import { createSession, destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
 import { mergeAnonymousBasket } from "@/lib/basket";
 import { echo, type FormState } from "@/lib/forms";
@@ -34,6 +36,8 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 
 export async function logout() {
   await destroySession();
+  // The basket cookie points at the account's basket after login; drop it with the session.
+  (await cookies()).delete(BASKET_COOKIE);
   redirect("/");
 }
 
