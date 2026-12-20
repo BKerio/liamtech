@@ -1,7 +1,7 @@
 import QuoteBuilder from "@/components/QuoteBuilder";
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
-const whatsappUrl = (message: string) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
+const whatsappUrl = whatsappLink;
 const generalEnquiryUrl = whatsappUrl(`Hello ${SITE.shortName}, I'd like to enquire about mobile toilet hire.`);
 const quoteUrl = whatsappUrl(`Hello ${SITE.shortName}, I'd like a quote for mobile toilet hire. Please share availability.`);
 
