@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { requireAdmin, isAdminEmail } from "@/lib/admin";
-import { AdminHeader, Pager, one, type SP } from "@/components/admin/ui";
+import { AdminHeader, Pager, one, pageParam, type SP } from "@/components/admin/ui";
 
 export const metadata = { title: "Customers" };
 const PER_PAGE = 30;
@@ -9,7 +9,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   await requireAdmin();
   const sp = await searchParams;
   const q = (one(sp.q) ?? "").trim();
-  const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
+  const page = pageParam(sp.page);
   const where = q
     ? {
         OR: [

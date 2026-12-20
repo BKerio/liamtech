@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { kes, discountPercent } from "@/lib/format";
-import { AdminHeader, Pager, Thumb, one, type SP } from "@/components/admin/ui";
+import { AdminHeader, Pager, Thumb, one, pageParam, type SP } from "@/components/admin/ui";
 
 export const metadata = { title: "Products" };
 const PER_PAGE = 30;
@@ -14,7 +14,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
   const q = (one(sp.q) ?? "").trim();
   const stock = one(sp.stock) ?? "";
   const categoryId = parseInt(one(sp.category) ?? "", 10) || undefined;
-  const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
+  const page = pageParam(sp.page);
 
   const where: Prisma.ProductWhereInput = {
     AND: [

@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { kes } from "@/lib/format";
 import { ORDER_STATUSES } from "@/lib/admin-constants";
-import { AdminHeader, Pager, StatusBadge, one, type SP } from "@/components/admin/ui";
+import { AdminHeader, Pager, StatusBadge, one, pageParam, type SP } from "@/components/admin/ui";
 
 export const metadata = { title: "Orders" };
 const PER_PAGE = 25;
@@ -14,7 +14,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const status = one(sp.status) ?? "";
   const q = (one(sp.q) ?? "").trim();
-  const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
+  const page = pageParam(sp.page);
 
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status } : {}),
