@@ -1,25 +1,13 @@
-# LiamTech Auto Spare Parts
+# LiamTech Mobile Toilet Hire
 
-Tool KIt
-
-
-LiamTech Auto Spare Parts is a simple online store for selling quality automobile spare parts. Customers can browse products, check vehicle fitment, add items to the cart, and place orders for parts they need.
-
-## What we sell
-
-- Engine and mechanical parts
-- Brake and suspension parts
-- Electrical and lighting parts
-- Body and interior accessories
-- Filters, oils, and maintenance supplies
+A contact-first website for mobile toilet hire enquiries for events, construction sites, and private or community functions.
 
 ## Features
 
-- Product catalog with categories
-- Search and filtering for fast browsing
-- Vehicle compatibility lookup
-- Shopping cart and checkout process
-- Admin tools for managing products, orders, and stock
+- Mobile-friendly service landing page
+- Service sections for event, site, and longer-term hire
+- Quote guidance and FAQs with direct phone and WhatsApp enquiries
+- Admin tools and existing data management remain available
 
 ## Getting started
 
@@ -28,12 +16,12 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000 or view online on https://liamtech.vercel.app in your browser.
+Then open http://localhost:3000 in your browser.
 
 ## Technology
 
-This project is built with Next.js, Prisma, and Neon Postgres for a modern storefront experience.
+This project is built with Next.js, Prisma, and Neon Postgres.
 
 ## Purpose
 
-The goal is to make it easy for drivers and repair shops to find the right auto spare parts quickly and order them online with confidence.
+The goal is to make it easy for customers to ask about mobile toilet hire and arrange a suitable setup.
