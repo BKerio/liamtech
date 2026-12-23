@@ -5,6 +5,17 @@ import { getCurrentUser } from "./auth";
 
 export const BASKET_COOKIE = "basket_id";
 
+/** Upper bound for a single basket line's quantity. */
+export const MAX_LINE_QTY = 99;
+
+const BASKET_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 60,
+};
+
 const lineInclude = {
   lines: {
     orderBy: { id: "asc" as const },
@@ -54,12 +65,7 @@ export async function getOrCreateBasket() {
     data: { userId: user?.id ?? null },
     include: lineInclude,
   });
-  (await cookies()).set(BASKET_COOKIE, b.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 60,
-  });
+  (await cookies()).set(BASKET_COOKIE, b.id, BASKET_COOKIE_OPTIONS);
   return b;
 }
 
@@ -74,15 +80,20 @@ export async function mergeAnonymousBasket(userId: string) {
     await prisma.basket.update({ where: { id: anon.id }, data: { userId } });
     return;
   }
-  for (const line of anon.lines) {
-    await prisma.basketLine.upsert({
-      where: { basketId_productId: { basketId: userBasket.id, productId: line.productId } },
-      create: { basketId: userBasket.id, productId: line.productId, quantity: line.quantity },
-      update: { quantity: { increment: line.quantity } },
-    });
-  }
-  await prisma.basket.delete({ where: { id: anon.id } });
-  (await cookies()).set(BASKET_COOKIE, userBasket.id, { httpOnly: true, sameSite: "lax", path: "/" });
+  const existing = await prisma.basketLine.findMany({ where: { basketId: userBasket.id } });
+  const qtyByProduct = new Map(existing.map((l) => [l.productId, l.quantity]));
+  await prisma.$transaction([
+    ...anon.lines.map((line) => {
+      const quantity = Math.min(MAX_LINE_QTY, (qtyByProduct.get(line.productId) ?? 0) + line.quantity);
+      return prisma.basketLine.upsert({
+        where: { basketId_productId: { basketId: userBasket.id, productId: line.productId } },
+        create: { basketId: userBasket.id, productId: line.productId, quantity },
+        update: { quantity },
+      });
+    }),
+    prisma.basket.delete({ where: { id: anon.id } }),
+  ]);
+  (await cookies()).set(BASKET_COOKIE, userBasket.id, BASKET_COOKIE_OPTIONS);
 }
 
 export function basketTotals(basket: BasketWithLines | null) {
