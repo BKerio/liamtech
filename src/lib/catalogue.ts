@@ -82,7 +82,8 @@ export function parseBrowseQuery(sp: SP, defaultSort: string): BrowseQuery {
   const one = (v: string | string[] | undefined) => arr(v)[0];
   const int = (v?: string) => {
     const n = v ? parseInt(v, 10) : NaN;
-    return Number.isFinite(n) ? n : undefined;
+    // Filter ids are Postgres int4 columns: ignore values Prisma would reject with an error.
+    return Number.isFinite(n) && Math.abs(n) <= 2_147_483_647 ? n : undefined;
   };
   const manufacturers = arr(sp.selected_facets)
     .filter((f) => f.startsWith("manufacturer:"))
