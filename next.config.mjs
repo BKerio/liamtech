@@ -5,7 +5,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/catalogue/:path*", destination: "/", permanent: true },
-      { source: "/accounts/:path*", destination: "/", permanent: true },
+      // Everything under /accounts/ except the login page, which admins need to sign in.
+      { source: "/accounts/:path((?!login).*)", destination: "/", permanent: true },
       { source: "/basket", destination: "/", permanent: true },
       { source: "/checkout/:path*", destination: "/", permanent: true },
       { source: "/search", destination: "/", permanent: true },
