@@ -28,6 +28,9 @@ const lines = (f: FormData, k: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 const files = (f: FormData, k: string) => f.getAll(k).filter((v): v is File => v instanceof File && v.size > 0);
+/** Existing images come back through hidden fields; only accept our own /media/ paths. */
+const isMediaPath = (src: string | null): src is string => !!src && src.startsWith("/media/") && !src.includes("..");
+const mediaOrNull = (src: string | null) => (isMediaPath(src) ? src : null);
 
 function done(path: string, msg: string): never {
   revalidatePath("/", "layout");
@@ -89,7 +92,7 @@ export async function saveProduct(form: FormData) {
 
   // images: keep the existing ones not ticked for removal (in their order), then append uploads
   const remove = new Set(form.getAll("remove_image").map(String));
-  const kept = form.getAll("images").map(String).filter((src) => src && !remove.has(src));
+  const kept = form.getAll("images").map(String).filter((src) => isMediaPath(src) && !remove.has(src));
   const uploaded: string[] = [];
   for (const file of files(form, "new_images")) uploaded.push((await uploadOrFail(file, back))!);
   const images = [...kept, ...uploaded];
@@ -202,7 +205,7 @@ export async function saveManufacturer(form: FormData) {
   if (!name) fail(back, "Brand name is required.");
   if (!SLUG_RE.test(slug)) fail(back, "Slug may only contain lowercase letters, numbers and dashes.");
   const logoFile = files(form, "logo")[0];
-  const logo = logoFile ? await uploadOrFail(logoFile, back) : optStr(form, "currentLogo");
+  const logo = logoFile ? await uploadOrFail(logoFile, back) : mediaOrNull(optStr(form, "currentLogo"));
   const data = { name, slug, logo, featured: bool(form, "featured"), position: int(form, "position") ?? 0 };
   try {
     if (id) await prisma.manufacturer.update({ where: { id }, data });
@@ -381,7 +384,7 @@ export async function saveStore(form: FormData) {
   if (hours.some((h) => !h.day || !h.time)) fail(back, 'Opening times must be one per line, e.g. "Monday: 08:00 - 17:00".');
 
   const imageFile = files(form, "image")[0];
-  const image = imageFile ? await uploadOrFail(imageFile, back) : optStr(form, "currentImage");
+  const image = imageFile ? await uploadOrFail(imageFile, back) : mediaOrNull(optStr(form, "currentImage"));
   const lat = parseFloat(str(form, "lat"));
   const lng = parseFloat(str(form, "lng"));
   const data = {
