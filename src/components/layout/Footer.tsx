@@ -1,70 +1,95 @@
 import { SITE, whatsappLink } from "@/lib/site";
+import { UNITS } from "@/lib/content";
+import Glyph from "@/components/site/Glyph";
+import Logo from "@/components/site/Logo";
 
 export default function Footer() {
+  const year = new Date().getFullYear();
   return (
-    <footer className="rental-footer">
-      <div className="rental-container">
-        <div className="rental-footer__cols">
-          <div className="rental-footer__brand">
-            <a className="rental-brand rental-brand--footer" href="/">
-              <span className="rental-brand__mark" aria-hidden="true">
-                L
-              </span>
-              <span className="rental-brand__text">
-                {SITE.shortName}
-                <small>Mobile Toilet Hire &amp; Sanitation</small>
-              </span>
-            </a>
-            <p style={{ marginTop: "14px", maxWidth: "340px", lineHeight: 1.6 }}>
-              Clean, reliable VIP trailers, standard portable toilets, accessible units, and handwash stations for
-              events and construction sites across Kenya.
+    <>
+      <footer className="site-footer">
+        <div className="wrap site-footer__grid">
+          <div className="site-footer__about">
+            <Logo tone="light" />
+            <p>
+              Portable toilets, VIP trailers and handwash stations for events and work sites. Based in{" "}
+              {SITE.city}, delivering across Kenya.
             </p>
           </div>
 
-          <div className="rental-footer__col">
-            <h4>Quick Links</h4>
+          <div>
+            <h2 className="site-footer__heading">Hire</h2>
+            <ul>
+              {UNITS.map((u) => (
+                <li key={u.slug}>
+                  <a href={`/units/${u.slug}/`}>{u.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="site-footer__heading">For</h2>
             <ul>
               <li>
-                <a href="/#fleet">Our Fleet</a>
+                <a href="/events/">Weddings &amp; events</a>
               </li>
               <li>
-                <a href="/#services">Services &amp; Occasions</a>
+                <a href="/construction/">Construction sites</a>
               </li>
               <li>
-                <a href="/#packages">Hire Packages</a>
+                <a href="/#pricing">Pricing</a>
               </li>
               <li>
-                <a href="/#quote">Instant Quote Builder</a>
-              </li>
-              <li>
-                <a href="/#faqs">FAQs</a>
+                <a href="/#faq">Questions</a>
               </li>
             </ul>
           </div>
 
-          <div className="rental-footer__col">
-            <h4>Book or Enquire</h4>
-            <ul>
+          <div>
+            <h2 className="site-footer__heading">Talk to us</h2>
+            <ul className="site-footer__contact">
               <li>
-                <a href={`tel:${SITE.phoneTel}`}>Call: {SITE.phoneDisplay}</a>
+                <a href={`tel:${SITE.phoneTel}`}>
+                  <Glyph name="phone" size={16} /> {SITE.phoneDisplay}
+                </a>
               </li>
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noreferrer">
-                  WhatsApp: +{SITE.whatsapp}
+                  <Glyph name="whatsapp" size={16} /> WhatsApp
                 </a>
               </li>
-              <li>Service Areas: Nairobi, Kiambu, Kajiado, Machakos, Nakuru, Naivasha &amp; Nationwide</li>
+              {SITE.email && (
+                <li>
+                  <a href={`mailto:${SITE.email}`}>
+                    <Glyph name="mail" size={16} /> {SITE.email}
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href="/contact/">Send a message</a>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="rental-footer__bottom">
+        <div className="wrap site-footer__legal">
           <span>
-            © {new Date().getFullYear()} {SITE.legalName}. All rights reserved.
+            © {year} {SITE.legalName}
           </span>
-          <span>Mobile Toilet Hire • Events • Construction Sites</span>
+          <span>{SITE.city}, Kenya</span>
         </div>
+      </footer>
+
+      {/* Phones: the two things people actually want, always in reach. */}
+      <div className="action-bar" role="region" aria-label="Quick contact">
+        <a href={`tel:${SITE.phoneTel}`}>
+          <Glyph name="phone" /> Call
+        </a>
+        <a href={whatsappLink(`Hello ${SITE.shortName}, I'd like to ask about toilet hire.`)} target="_blank" rel="noreferrer">
+          <Glyph name="whatsapp" /> WhatsApp
+        </a>
       </div>
-    </footer>
+    </>
   );
 }

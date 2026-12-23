@@ -10,8 +10,7 @@ const nextConfig = {
       { source: "/basket", destination: "/", permanent: true },
       { source: "/checkout/:path*", destination: "/", permanent: true },
       { source: "/search", destination: "/", permanent: true },
-      { source: "/contact", destination: "/#contact", permanent: true },
-      { source: "/stores", destination: "/#contact", permanent: true },
+      { source: "/stores", destination: "/contact/", permanent: true },
     ];
   },
   images: { unoptimized: true },

@@ -24,7 +24,13 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
           <div className="card-body">
             <div className="d-flex justify-content-between flex-wrap mb-2">
               <div>
-                <strong>{m.name}</strong> · <a href={reply(m.email)}>{m.email}</a>
+                <strong>{m.name}</strong>
+                {m.email && (
+                  <>
+                    {" "}
+                    · <a href={reply(m.email)}>{m.email}</a>
+                  </>
+                )}
               </div>
               <span className="small text-muted">{m.createdAt.toLocaleString("en-GB")}</span>
             </div>
@@ -32,9 +38,11 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
               {m.body}
             </p>
             <div className="text-right">
-              <a className="btn btn-sm btn-outline-primary mr-2" href={reply(m.email)}>
-                Reply by email
-              </a>
+              {m.email && (
+                <a className="btn btn-sm btn-outline-primary mr-2" href={reply(m.email)}>
+                  Reply by email
+                </a>
+              )}
               <ActionButton action={deleteMessage} fields={{ id: m.id }} label="Delete" confirm="Delete this message?" />
             </div>
           </div>

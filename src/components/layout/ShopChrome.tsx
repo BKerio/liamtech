@@ -8,9 +8,9 @@ export default function ShopChrome({ header, footer, children }: { header: React
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return <>{children}</>;
   return (
-    <div className="page">
+    <div className="site">
       {header}
-      <main className="page-main">{children}</main>
+      <main className="page-main" id="main">{children}</main>
       {footer}
     </div>
   );

@@ -2,43 +2,40 @@
 
 import { useState } from "react";
 import { SITE, whatsappLink } from "@/lib/site";
+import Glyph from "@/components/site/Glyph";
 
 const OCCASIONS = [
-  "Wedding / Ruracio",
-  "Corporate Event / Gala",
-  "Construction / Work Site",
-  "Private Party / Family Function",
-  "Concert / Festival / Sports",
-  "Buy New / Refurbished Units",
+  "Wedding or ruracio",
+  "Corporate event",
+  "Construction or work site",
+  "Private party or family function",
+  "Concert, festival or sports event",
+  "Funeral or memorial",
+  "Buying units",
 ];
 
 const UNIT_TYPES = [
-  { id: "vip-trailer", label: "VIP 1+1 Luxury Trailer (Ladies & Gents)", hint: "From KSh 15,000 / event" },
-  { id: "standard", label: "Standard Single Portable Toilet", hint: "From KSh 5,000 / day" },
-  { id: "accessible", label: "Disability / Accessible Portable Unit", hint: "Custom quote" },
-  { id: "handwash", label: "Portable Hand Wash Station", hint: "Add-on or standalone" },
-  { id: "mixed", label: "Mixed Event Bundle (VIP + Standard + Sinks)", hint: "Tailored package" },
+  "VIP 1+1 trailer",
+  "Standard portable toilets",
+  "Accessible unit",
+  "Handwash stations only",
+  "A mix (VIP, standard and handwash)",
+  "Not sure yet, please advise",
 ];
 
-const DURATIONS = [
-  "1 Day Event",
-  "Weekend (2–3 Days)",
-  "1 Week",
-  "1 Month (Long-Term)",
-  "3+ Months Project",
-];
+const DURATIONS = ["One day", "A weekend (2–3 days)", "One week", "One month", "Three months or more"];
 
-const COUNTIES = [
+const AREAS = [
   "Nairobi",
   "Kiambu",
-  "Kajiado (Kitengela / Ngong / Rongai)",
-  "Machakos",
-  "Nakuru / Naivasha",
+  "Kajiado (Kitengela, Ngong, Rongai)",
+  "Machakos (Syokimau, Athi River)",
+  "Naivasha or Nakuru",
   "Nyandarua",
-  "Mombasa / Coast",
-  "Kisumu / Western",
-  "Eldoret / Rift Valley",
-  "Other Location in Kenya",
+  "Mombasa or the coast",
+  "Kisumu or western Kenya",
+  "Eldoret or North Rift",
+  "Somewhere else",
 ];
 
 const MAX_UNITS = 100;
@@ -51,64 +48,59 @@ function clampQuantity(value: string) {
 
 export default function QuoteBuilder() {
   const [occasion, setOccasion] = useState(OCCASIONS[0]);
-  const [unitType, setUnitType] = useState(UNIT_TYPES[0].label);
+  const [unitType, setUnitType] = useState(UNIT_TYPES[0]);
   const [quantity, setQuantity] = useState("2");
   const [duration, setDuration] = useState(DURATIONS[0]);
-  const [location, setLocation] = useState(COUNTIES[0]);
+  const [area, setArea] = useState(AREAS[0]);
+  const [place, setPlace] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [guests, setGuests] = useState("");
   const [attendant, setAttendant] = useState(true);
 
   const message = [
-    `Hello ${SITE.shortName}, I'd like a quote for mobile toilet hire:`,
-    `• Occasion / Site: ${occasion}`,
-    `• Unit Type: ${unitType}`,
-    `• Quantity: ${clampQuantity(quantity)} unit(s)`,
-    `• Duration: ${duration}`,
-    `• Location: ${location}`,
-    eventDate ? `• Date: ${eventDate}` : null,
-    guests ? `• Estimated Guests / Crew: ${guests}` : null,
-    `• On-site Cleaning Attendant: ${attendant ? "Yes, please include" : "Not needed"}`,
+    `Hello ${SITE.shortName}, I'd like a quote for toilet hire.`,
+    `For: ${occasion}`,
+    `Units: ${unitType} × ${clampQuantity(quantity)}`,
+    `How long: ${duration}`,
+    `Where: ${place ? `${place}, ` : ""}${area}`,
+    eventDate ? `Date: ${eventDate}` : null,
+    guests ? `Guests or workers: ${guests}` : null,
+    `Attendant: ${attendant ? "Yes, please" : "Not needed"}`,
   ]
     .filter(Boolean)
     .join("\n");
 
-  const whatsappHref = whatsappLink(message);
-
   return (
-    <div className="rental-quote-card">
-      <div className="rental-quote-card__header">
-        <span className="rental-quote-badge">Instant WhatsApp Quote</span>
-        <h3>Configure your hire &amp; get pricing in minutes</h3>
-      </div>
-
-      <div className="rental-quote-grid">
-        <label className="rental-field">
-          <span>Occasion or site type</span>
+    <form className="quote" onSubmit={(e) => e.preventDefault()} aria-label="Quote request">
+      <div className="quote__grid">
+        <label className="field">
+          <span className="field__label">What is it for?</span>
           <select value={occasion} onChange={(e) => setOccasion(e.target.value)}>
-            {OCCASIONS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+            {OCCASIONS.map((o) => (
+              <option key={o}>{o}</option>
             ))}
           </select>
         </label>
 
-        <label className="rental-field">
-          <span>Unit type</span>
+        <label className="field">
+          <span className="field__label">Event or start date</span>
+          <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+        </label>
+
+        <label className="field">
+          <span className="field__label">Units</span>
           <select value={unitType} onChange={(e) => setUnitType(e.target.value)}>
-            {UNIT_TYPES.map((item) => (
-              <option key={item.id} value={item.label}>
-                {item.label} ({item.hint})
-              </option>
+            {UNIT_TYPES.map((u) => (
+              <option key={u}>{u}</option>
             ))}
           </select>
         </label>
 
-        <label className="rental-field">
-          <span>Number of units</span>
+        <label className="field">
+          <span className="field__label">How many?</span>
           <input
             type="number"
+            inputMode="numeric"
             min={1}
             max={MAX_UNITS}
             value={quantity}
@@ -117,57 +109,65 @@ export default function QuoteBuilder() {
           />
         </label>
 
-        <label className="rental-field">
-          <span>Hire duration</span>
+        <label className="field">
+          <span className="field__label">For how long?</span>
           <select value={duration} onChange={(e) => setDuration(e.target.value)}>
-            {DURATIONS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+            {DURATIONS.map((d) => (
+              <option key={d}>{d}</option>
             ))}
           </select>
         </label>
 
-        <label className="rental-field">
-          <span>Delivery location / county</span>
-          <select value={location} onChange={(e) => setLocation(e.target.value)}>
-            {COUNTIES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+        <label className="field">
+          <span className="field__label">County or area</span>
+          <select value={area} onChange={(e) => setArea(e.target.value)}>
+            {AREAS.map((a) => (
+              <option key={a}>{a}</option>
             ))}
           </select>
         </label>
 
-        <label className="rental-field">
-          <span>Event / start date</span>
-          <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
-        </label>
-
-        <label className="rental-field rental-field--full">
-          <span>Estimated guests or site crew (optional)</span>
+        <label className="field">
+          <span className="field__label">
+            Venue or estate <em>optional</em>
+          </span>
           <input
             type="text"
-            placeholder="e.g. 150 guests or 35 workers"
+            maxLength={80}
+            placeholder="e.g. Windsor, Karen"
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+          />
+        </label>
+
+        <label className="field">
+          <span className="field__label">
+            Guests or workers <em>optional</em>
+          </span>
+          <input
+            type="text"
+            maxLength={40}
+            placeholder="e.g. 250 guests"
             value={guests}
             onChange={(e) => setGuests(e.target.value)}
           />
         </label>
       </div>
 
-      <label className="rental-checkbox">
+      <label className="check">
         <input type="checkbox" checked={attendant} onChange={(e) => setAttendant(e.target.checked)} />
-        <span>Include a uniformed cleaning attendant &amp; fresh supplies (recommended for events)</span>
+        <span>Include an attendant to keep the units clean during the event</span>
       </label>
 
-      <div className="rental-quote-actions">
-        <a className="rental-button rental-button--primary" href={whatsappHref} target="_blank" rel="noreferrer">
-          Send Quote Request on WhatsApp <span aria-hidden="true">→</span>
+      <div className="quote__actions">
+        <a className="btn btn--solid" href={whatsappLink(message)} target="_blank" rel="noreferrer">
+          <Glyph name="whatsapp" /> Send on WhatsApp
         </a>
-        <a className="rental-button rental-button--outline-dark" href={`tel:${SITE.phoneTel}`}>
-          Call {SITE.phoneDisplay}
+        <a className="btn btn--line" href={`tel:${SITE.phoneTel}`}>
+          <Glyph name="phone" /> Or call {SITE.phoneDisplay}
         </a>
       </div>
-    </div>
+      <p className="quote__note">This opens WhatsApp with your details filled in. Nothing is sent until you press send.</p>
+    </form>
   );
 }

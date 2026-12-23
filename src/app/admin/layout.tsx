@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { logout } from "@/app/actions/account";
 import { SITE } from "@/lib/site";
 import AdminNav from "@/components/admin/AdminNav";
+import LegacyStyles from "@/components/admin/LegacyStyles";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: `%s · Admin | ${SITE.shortName}` },
@@ -14,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = await requireAdmin();
   return (
     <div className="amx-admin">
+      <LegacyStyles />
       <aside className="amx-admin__side">
         <Link href="/admin/" className="amx-admin__brand">
           <img src="/static/img/favicon.svg" alt="" width={32} height={32} />

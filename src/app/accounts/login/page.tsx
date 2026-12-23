@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
+import LegacyStyles from "@/components/admin/LegacyStyles";
 import { LoginForm } from "@/components/forms/AccountForms";
 import { getCurrentUser } from "@/lib/auth";
 import { safeRedirectPath } from "@/lib/redirects";
@@ -11,7 +12,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams;
   if (await getCurrentUser()) redirect(safeRedirectPath(next));
   return (
-    <div className="container">
+    <div className="container legacy-page">
+      <LegacyStyles />
       <Breadcrumb items={[{ name: "Login" }]} />
       <div id="messages"></div>
       <div className="content">

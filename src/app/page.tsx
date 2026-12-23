@@ -1,334 +1,153 @@
-import QuoteBuilder from "@/components/QuoteBuilder";
+import { FAQS, RATE_CARD, SECTORS, SERVICE_AREAS, UNITS } from "@/lib/content";
 import { SITE, whatsappLink } from "@/lib/site";
+import Glyph from "@/components/site/Glyph";
+import ToiletCalculator from "@/components/site/ToiletCalculator";
+import Faq, { FaqJsonLd } from "@/components/site/Faq";
+import ClosingCta from "@/components/site/ClosingCta";
 
-const whatsappUrl = whatsappLink;
-const generalEnquiryUrl = whatsappUrl(`Hello ${SITE.shortName}, I'd like to enquire about mobile toilet hire.`);
-const quoteUrl = whatsappUrl(`Hello ${SITE.shortName}, I'd like a quote for mobile toilet hire. Please share availability.`);
-
-const fleet = [
+const STEPS = [
   {
-    id: "vip-trailer",
-    tag: "Most Popular • VIP",
-    title: "VIP & Executive 1+1 Trailer",
-    price: "From KSh 15,000 / event",
-    image: "/static/img/photos/vip-trailer.jpg",
-    alt: "Executive 1+1 VIP mobile toilet trailer parked outdoors for an event",
-    description:
-      "Dual-compartment luxury restroom trailer with separate ladies' and gents' cabins, ceramic flushing toilets, vanity mirrors, and interior LED lighting.",
-    specs: [
-      "Separate Ladies & Gents",
-      "Ceramic flushing toilets",
-      "Vanity sink & mirror",
-      "Solar / power LED lights",
-    ],
-    bestFor: "Weddings, Ruracios & Corporate Galas",
+    when: "When you get in touch",
+    title: "We plan it with you",
+    text: "Tell us the date, the place and roughly how many people. We suggest a setup and give you a full price, transport included.",
   },
   {
-    id: "standard-unit",
-    tag: "Heavy-Duty • Standard",
-    title: "Standard Single Portable Toilet",
-    price: "From KSh 5,000 / day",
-    image: "/static/img/photos/standard-unit.jpg",
-    alt: "Row of clean standard single portable toilets ready for event or site deployment",
-    description:
-      "Durable, well-ventilated HDPE portable toilet unit with non-slip flooring, lockable privacy latch, and odour-control chemical tank.",
-    specs: [
-      "Fresh-scent chemical tank",
-      "Anti-slip ventilated floor",
-      "Internal lock & coat hook",
-      "Fast multi-unit delivery",
-    ],
-    bestFor: "Construction Sites, Festivals & Markets",
+    when: "Before the day",
+    title: "We confirm access",
+    text: "We check where the units will stand and how our vehicle gets there, so nothing is a surprise on delivery.",
   },
   {
-    id: "accessible-unit",
-    tag: "Inclusive • Spacious",
-    title: "Disability & Accessible Unit",
-    price: "Custom Quote",
-    image: "/static/img/photos/site-trailer.jpg",
-    alt: "Spacious accessible mobile restroom unit deployed at an outdoor venue",
-    description:
-      "Extra-wide ground-level entry with a spacious turning radius and heavy-duty safety handrails so every guest or crew member has comfortable access.",
-    specs: [
-      "Wheelchair-friendly ramp",
-      "Heavy-duty grab rails",
-      "Spacious interior cabin",
-      "Fresh-water hand basin",
-    ],
-    bestFor: "Public Events, Churches & Inclusive Venues",
+    when: "On the day",
+    title: "Delivered and stocked",
+    text: "Units arrive cleaned and stocked, and are levelled in place well before guests or crew turn up.",
   },
   {
-    id: "handwash-station",
-    tag: "Hygiene Add-On",
-    title: "Portable Hand Wash Station",
-    price: "Event & Site Add-On",
-    image: "/static/img/photos/handwash-station.jpg",
-    alt: "Touchless portable handwashing station with soap dispenser",
-    description:
-      "Standalone foot-pump or touchless handwashing station stocked with clean water, liquid soap dispensers, and paper towels.",
-    specs: [
-      "Dual-user wash basin",
-      "Hands-free foot pump",
-      "Soap & towel dispensers",
-      "Greywater holding tank",
-    ],
-    bestFor: "Catering Zones, Events & Work Sites",
+    when: "Afterwards",
+    title: "Collected and emptied",
+    text: "We collect the units, and waste goes away by vacuum truck for safe disposal. On long hires, this happens on a fixed service day.",
   },
-];
-
-const services = [
-  {
-    number: "01",
-    title: "Weddings, Ruracios & Celebrations",
-    image: "/static/img/photos/wedding-event.jpg",
-    alt: "Outdoor tented wedding reception venue",
-    description:
-      "Spotless VIP trailers and standard guest units delivered before setup, stocked with tissue and soap, with optional uniformed attendants on-site.",
-  },
-  {
-    number: "02",
-    title: "Construction & Infrastructure Sites",
-    image: "/static/img/photos/construction-site.jpg",
-    alt: "Active commercial building construction site",
-    description:
-      "Long-term site sanitation built for daily crew use, backed by scheduled vacuum pumping, tank recharging, and NEMA-compliant waste disposal.",
-  },
-  {
-    number: "03",
-    title: "Corporate Events, Concerts & Parks",
-    image: "/static/img/photos/forest-event.jpg",
-    alt: "Mobile restroom trailer set up at an outdoor park and corporate gathering",
-    description:
-      "High-capacity multi-unit deployment and handwash banks for marathons, festivals, church crusades, and corporate field days across Kenya.",
-  },
-  {
-    number: "04",
-    title: "Units for Sale & Custom Builds",
-    image: "/static/img/photos/hero-trailer.jpg",
-    alt: "Fleet of mobile restroom trailers ready for hire or purchase",
-    description:
-      "Need permanent portable sanitation? We supply new and refurbished single units and custom mobile toilet trailers for schools, farms, and estates.",
-  },
-];
-
-const packages = [
-  {
-    badge: "Site & Public Events",
-    name: "Standard Unit Hire",
-    price: "From KSh 5,000",
-    sub: "Per unit / day • Discounted weekly & monthly site rates",
-    featured: false,
-    items: [
-      "Clean, ventilated single portable toilet",
-      "Initial odour-control chemical & water charge",
-      "Toilet tissue & hand sanitizer stocked",
-      "Timely delivery, placement & pickup",
-      "Scheduled servicing on long-term hire",
-    ],
-    ctaLabel: "Book Standard Unit",
-    waText: `Hello ${SITE.shortName}, I'd like to book Standard Portable Toilet unit(s).`,
-  },
-  {
-    badge: "Best for Weddings & Ruracios",
-    name: "VIP 1+1 Executive Trailer",
-    price: "From KSh 15,000",
-    sub: "Per event • Separate Ladies' & Gents' luxury cabins",
-    featured: true,
-    items: [
-      "1+1 Ladies' & Gents' flushing ceramic toilets",
-      "Vanity mirrors, running water & LED lighting",
-      "Luxury hand soap, paper towels & air freshener",
-      "Delivery, levelling & post-event collection",
-      "Optional uniformed cleaning attendant",
-    ],
-    ctaLabel: "Reserve VIP Trailer",
-    waText: `Hello ${SITE.shortName}, I'd like to reserve the VIP 1+1 Executive Toilet Trailer for my event.`,
-  },
-  {
-    badge: "Large Gatherings",
-    name: "Full Event Hygiene Bundle",
-    price: "Custom Package",
-    sub: "Tailored for 150 to 2,000+ guests or multi-day festivals",
-    featured: false,
-    items: [
-      "Combination of VIP trailers & standard units",
-      "Standalone portable hand wash stations",
-      "Dedicated on-site attendants throughout event",
-      "Mid-event water refill & waste evacuation",
-      "County-wide logistics & rapid dispatch",
-    ],
-    ctaLabel: "Request Bundle Quote",
-    waText: `Hello ${SITE.shortName}, I need a custom Full Event Hygiene Bundle quote.`,
-  },
-];
-
-const counties = [
-  "Nairobi",
-  "Kiambu & Thika",
-  "Kajiado & Kitengela",
-  "Machakos",
-  "Nakuru & Naivasha",
-  "Nyandarua",
-  "Mombasa & Coast",
-  "Kisumu",
-  "Eldoret",
-  "Nanyuki & Mt. Kenya",
 ];
 
 export default function HomePage() {
+  const sectors = [SECTORS.events, SECTORS.construction];
   return (
-    <div className="rental-home">
-      {/* HERO */}
-      <section className="rental-hero">
-        <div className="rental-container rental-hero__grid">
-          <div className="rental-hero__copy">
-            <p className="rental-eyebrow">
-              <span /> Kenya&apos;s Mobile Sanitation Partner
+    <>
+      <section className="hero">
+        <div className="wrap hero__grid">
+          <div className="hero__copy">
+            <p className="kicker">Mobile toilet hire · {SITE.city} and across Kenya</p>
+            <h1 className="hero__title">Clean toilets, on site before your first guest arrives.</h1>
+            <p className="hero__lede">
+              VIP trailers, standard portable toilets and handwash stations for weddings, events and construction
+              sites. Delivered, serviced and collected by our own crew.
             </p>
-            <h1>Clean, executive &amp; standard mobile toilets delivered on time.</h1>
-            <p className="rental-hero__intro">
-              From luxury 1+1 VIP trailers for weddings and ruracios to heavy-duty site units and handwash stations
-              for construction projects, {SITE.shortName} delivers spotless sanitation anywhere in Kenya.
-            </p>
-            <div className="rental-actions">
-              <a className="rental-button rental-button--primary" href="#quote">
-                Request Instant Quote <span aria-hidden="true">→</span>
+            <div className="hero__actions">
+              <a className="btn btn--solid btn--lg" href="/contact/#quote">
+                Get a quote <Glyph name="arrow" />
               </a>
-              <a className="rental-button rental-button--quiet" href={`tel:${SITE.phoneTel}`}>
-                Call {SITE.phoneDisplay}
+              <a className="btn btn--line btn--lg" href={`tel:${SITE.phoneTel}`}>
+                <Glyph name="phone" /> {SITE.phoneDisplay}
               </a>
             </div>
-            <div className="rental-hero__trust">
-              <span>Same-day Nairobi dispatch</span>
-              <span>Hygienic &amp; fresh-water stocked</span>
-              <span>Trained on-site attendants</span>
-            </div>
+            <dl className="hero__facts">
+              <div>
+                <dt>Same-day</dt>
+                <dd>dispatch within Nairobi</dd>
+              </div>
+              <div>
+                <dt>Attendants</dt>
+                <dd>on site for events</dd>
+              </div>
+              <div>
+                <dt>NEMA-compliant</dt>
+                <dd>waste disposal</dd>
+              </div>
+            </dl>
           </div>
-
-          <div className="rental-hero__visual">
-            <div className="rental-hero__photo-frame">
-              <img
-                src="/static/img/photos/hero-trailer.jpg"
-                alt="Luxury mobile restroom trailers deployed for an outdoor event"
-              />
-            </div>
-            <div className="rental-hero__visual-label">
-              <span className="rental-hero__visual-icon" aria-hidden="true">
-                +
-              </span>
-              <span>
-                <strong>VIP Trailers &amp; Single Units</strong>
-                <small>Ready for events &amp; construction sites</small>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="rental-container rental-occasions" aria-label="Suitable for">
-          <span>Trusted for</span>
-          <span>Weddings &amp; Ruracios</span>
-          <span>Corporate Galas</span>
-          <span>Construction Sites</span>
-          <span>Concerts &amp; Festivals</span>
-          <span>Private Functions</span>
+          <figure className="hero__media">
+            <img
+              src="/static/img/photos/hero-trailer.jpg"
+              alt="Two toilet trailers parked on a lawn beside wedding marquees"
+              width={1400}
+              height={1050}
+              fetchPriority="high"
+            />
+          </figure>
         </div>
       </section>
 
-      {/* TRUST STATS BAR */}
-      <section className="rental-stats" aria-label="Service highlights">
-        <div className="rental-container rental-stats__grid">
-          <div className="rental-stat">
-            <strong>VIP &amp; Standard</strong>
-            <span>Trailers, single units &amp; handwash sinks</span>
-          </div>
-          <div className="rental-stat">
-            <strong>Same-Day</strong>
-            <span>Fast dispatch across Nairobi &amp; environs</span>
-          </div>
-          <div className="rental-stat">
-            <strong>100% Hygienic</strong>
-            <span>Sanitized, stocked &amp; odour-controlled</span>
-          </div>
-          <div className="rental-stat">
-            <strong>NEMA Compliant</strong>
-            <span>Safe waste evacuation &amp; disposal</span>
-          </div>
-        </div>
-      </section>
-
-      {/* FLEET / PRODUCTS (Porta Loos Kenya inspiration) */}
-      <section className="rental-fleet" id="fleet">
-        <div className="rental-container">
-          <div className="rental-section-heading">
-            <p className="rental-eyebrow">Our sanitation fleet</p>
-            <h2>Choose the right unit for your guests or crew.</h2>
-            <p>
-              Every unit is pressure-washed, disinfected, and stocked with fresh supplies before leaving our yard.
-            </p>
-          </div>
-          <div className="rental-fleet__grid">
-            {fleet.map((unit) => (
-              <article className="rental-fleet-card" key={unit.id}>
-                <div className="rental-fleet-card__media">
-                  <img src={unit.image} alt={unit.alt} loading="lazy" />
-                  <span className="rental-fleet-card__tag">{unit.tag}</span>
-                </div>
-                <div className="rental-fleet-card__body">
-                  <div className="rental-fleet-card__head">
-                    <h3>{unit.title}</h3>
-                    <span className="rental-fleet-card__price">{unit.price}</span>
-                  </div>
-                  <p className="rental-fleet-card__desc">{unit.description}</p>
-                  <ul className="rental-fleet-card__specs">
-                    {unit.specs.map((spec) => (
-                      <li key={spec}>{spec}</li>
-                    ))}
-                  </ul>
-                  <div className="rental-fleet-card__footer">
-                    <span className="rental-fleet-card__best">Best for: {unit.bestFor}</span>
-                    <a
-                      className="rental-fleet-card__cta"
-                      href={whatsappUrl(`Hello ${SITE.shortName}, I'd like to enquire about the ${unit.title}.`)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Book / Enquire →
-                    </a>
-                  </div>
-                </div>
+      <section className="section" id="units" aria-labelledby="units-title">
+        <div className="wrap">
+          <header className="section__head">
+            <h2 id="units-title">What we hire</h2>
+            <p>Every unit is washed, disinfected and stocked before it leaves our yard.</p>
+          </header>
+          <div className="unit-grid">
+            {UNITS.map((u) => (
+              <article className="unit-card" key={u.slug}>
+                <a className="unit-card__media" href={`/units/${u.slug}/`} tabIndex={-1} aria-hidden="true">
+                  <img
+                    src={u.image}
+                    alt=""
+                    loading="lazy"
+                    width={700}
+                    height={525}
+                    style={u.imagePosition ? { objectPosition: u.imagePosition } : undefined}
+                  />
+                </a>
+                <h3 className="unit-card__name">
+                  <a href={`/units/${u.slug}/`}>{u.name}</a>
+                </h3>
+                <p className="unit-card__price">
+                  <span className="leader">{u.price === "On request" || u.price === "Add-on" ? u.price : `From ${u.price}`}</span>
+                  <small>{u.priceBasis}</small>
+                </p>
+                <p className="unit-card__summary">{u.summary}</p>
+                <p className="unit-card__suits">
+                  <strong>Good for</strong> {u.suits.toLowerCase()}
+                </p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SERVICES & OCCASIONS (Jirani + Porta Loos marriage) */}
-      <section className="rental-section" id="services">
-        <div className="rental-container">
-          <div className="rental-section-heading">
-            <p className="rental-eyebrow">Tailored solutions</p>
-            <h2>Facilities for every occasion &amp; project.</h2>
+      <section className="band band--green" id="calculator" aria-labelledby="calc-title">
+        <div className="wrap band__grid">
+          <div className="band__intro">
+            <h2 id="calc-title">How many toilets do you need?</h2>
             <p>
-              Whether you are hosting 200 wedding guests or managing a 6-month commercial build, we handle delivery,
-              servicing, and pickup.
+              Too few and the queue becomes the thing people remember. Too many and you pay for units nobody uses.
+              Put in your numbers for a sensible starting point.
             </p>
           </div>
-          <div className="rental-services-grid">
-            {services.map((service) => (
-              <article className="rental-service-card" key={service.number}>
-                <div className="rental-service-card__img">
-                  <img src={service.image} alt={service.alt} loading="lazy" />
-                </div>
-                <div className="rental-service-card__content">
-                  <span className="rental-service-card__num">{service.number}</span>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <a
-                    href={whatsappUrl(`Hello ${SITE.shortName}, I'd like to ask about ${service.title}.`)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Discuss this service →
+          <ToiletCalculator />
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="sectors-title">
+        <div className="wrap">
+          <header className="section__head">
+            <h2 id="sectors-title">Two kinds of job, done properly</h2>
+            <p>Events need presentation and good timing. Sites need reliability, week after week.</p>
+          </header>
+          <div className="sector-grid">
+            {sectors.map((s) => (
+              <article className="sector" key={s.slug}>
+                <img src={s.image} alt={s.alt} loading="lazy" width={1280} height={960} />
+                <div className="sector__body">
+                  <h3>{s.name}</h3>
+                  <p>{s.intro}</p>
+                  <ul className="ticks">
+                    {s.points.slice(0, 3).map((p) => (
+                      <li key={p.title}>
+                        <Glyph name="check" /> {p.title}
+                      </li>
+                    ))}
+                  </ul>
+                  <a className="text-link" href={s.path}>
+                    {s.slug === "events" ? "Toilets for events" : "Toilets for construction sites"}{" "}
+                    <Glyph name="arrow" size={16} />
                   </a>
                 </div>
               </article>
@@ -337,198 +156,103 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* PACKAGES & PRICING GUIDE (Jirani Solutions inspiration) */}
-      <section className="rental-packages" id="packages">
-        <div className="rental-container">
-          <div className="rental-section-heading">
-            <p className="rental-eyebrow">Transparent pricing</p>
-            <h2>Flexible hire packages.</h2>
-            <p>
-              Final pricing depends on unit count, hire duration, and delivery distance. Send your details for an
-              exact quote.
-            </p>
-          </div>
-          <div className="rental-packages__grid">
-            {packages.map((pkg) => (
-              <article
-                className={`rental-package ${pkg.featured ? "rental-package--featured" : ""}`}
-                key={pkg.name}
-              >
-                <span className="rental-package__badge">{pkg.badge}</span>
-                <h3>{pkg.name}</h3>
-                <p className="rental-package__price">{pkg.price}</p>
-                <p className="rental-package__sub">{pkg.sub}</p>
-                <ul>
-                  {pkg.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <a className="rental-package__btn" href={whatsappUrl(pkg.waText)} target="_blank" rel="noreferrer">
-                  {pkg.ctaLabel} →
-                </a>
-              </article>
+      <section className="section section--tint" aria-labelledby="steps-title">
+        <div className="wrap">
+          <header className="section__head">
+            <h2 id="steps-title">How a hire works</h2>
+          </header>
+          <ol className="timeline">
+            {STEPS.map((s) => (
+              <li key={s.title}>
+                <p className="timeline__when">{s.when}</p>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* INTERACTIVE QUOTE BUILDER */}
-      <section className="rental-process" id="quote">
-        <div className="rental-container rental-process__grid">
-          <div className="rental-process__intro">
-            <p className="rental-eyebrow">Fast booking</p>
-            <h2>Get a tailored quote in minutes.</h2>
+      <section className="section" id="pricing" aria-labelledby="pricing-title">
+        <div className="wrap pricing">
+          <header className="section__head">
+            <h2 id="pricing-title">Pricing</h2>
             <p>
-              Select your event or site details and send them straight to our dispatch team on WhatsApp, or call us
-              directly for urgent same-day delivery.
+              Starting prices, so you can budget. Your quote depends on the number of units, how long you need them
+              and how far we travel. We give you the full figure before you book.
             </p>
-            <ol className="rental-steps" style={{ marginTop: "28px" }}>
-              <li>
-                <span>01</span>
-                <div>
-                  <h3>Pick your units</h3>
-                  <p>Choose VIP trailers, standard single units, accessible cabins, or handwash stations.</p>
-                </div>
-              </li>
-              <li>
-                <span>02</span>
-                <div>
-                  <h3>Confirm date &amp; venue</h3>
-                  <p>Tell us your county or estate and how many guests or workers you expect.</p>
-                </div>
-              </li>
-              <li>
-                <span>03</span>
-                <div>
-                  <h3>We deliver &amp; service</h3>
-                  <p>Our crew arrives on schedule, sets up, and handles post-event collection.</p>
-                </div>
-              </li>
-            </ol>
+          </header>
+          <div className="table-scroll">
+            <table className="rate-card">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Charged</th>
+                  <th scope="col" className="num">
+                    From
+                  </th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RATE_CARD.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.basis}</td>
+                    <td className="num">{r.price}</td>
+                    <td>{r.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <QuoteBuilder />
+          <p className="pricing__foot">
+            Delivery, set-up, supplies and collection are part of every hire.{" "}
+            <a className="text-link" href="/contact/#quote">
+              Ask for an exact quote <Glyph name="arrow" size={16} />
+            </a>
+          </p>
         </div>
       </section>
 
-      {/* COVERAGE & GUARANTEES */}
-      <section className="rental-coverage" id="coverage">
-        <div className="rental-container rental-coverage__grid">
-          <div>
-            <p className="rental-eyebrow">Nationwide reach</p>
-            <h2 style={{ fontSize: "clamp(28px, 3vw, 38px)", margin: "10px 0 14px", fontWeight: 700 }}>
-              Serving Nairobi &amp; major towns across Kenya.
-            </h2>
-            <p style={{ color: "#55665e", lineHeight: 1.65, fontSize: "15px" }}>
-              Whether your event is in Karen, Runda, Utawala, Kiambu, or out of town in Naivasha, Nakuru, or Mombasa,
-              our logistics team delivers cleanly and on time.
+      <section className="section section--tint" id="coverage" aria-labelledby="coverage-title">
+        <div className="wrap coverage">
+          <header className="section__head">
+            <h2 id="coverage-title">Where we deliver</h2>
+            <p>
+              We are based in {SITE.city} and deliver across central Kenya. Further away is fine too; transport is
+              priced by distance.
             </p>
-            <div className="rental-county-pills" aria-label="Service areas">
-              {counties.map((county) => (
-                <span key={county}>{county}</span>
-              ))}
-            </div>
-          </div>
-          <div className="rental-guarantees">
-            <div className="rental-guarantee-item">
-              <strong>Punctual Delivery</strong>
-              <p>We deliver ahead of your guests or crew so setup is never delayed.</p>
-            </div>
-            <div className="rental-guarantee-item">
-              <strong>Hospital-Grade Clean</strong>
-              <p>Every cabin is sanitized, deodorized, and stocked before dispatch.</p>
-            </div>
-            <div className="rental-guarantee-item">
-              <strong>Attendants Available</strong>
-              <p>Keep VIP restrooms spotless all day with a trained on-site attendant.</p>
-            </div>
-            <div className="rental-guarantee-item">
-              <strong>Safe Waste Disposal</strong>
-              <p>Licensed vacuum servicing and environmentally safe waste management.</p>
-            </div>
-          </div>
+          </header>
+          <dl className="areas">
+            {SERVICE_AREAS.map((a) => (
+              <div key={a.region}>
+                <dt>{a.region}</dt>
+                <dd>{a.places}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* FAQS */}
-      <section className="rental-faq" id="faqs">
-        <div className="rental-container rental-faq__grid">
-          <div className="rental-faq__heading">
-            <p className="rental-eyebrow">Good to know</p>
-            <h2>Frequently asked questions.</h2>
-            <p>Need something specific? Message us on WhatsApp and we&apos;ll guide you on the best setup.</p>
-            <a className="rental-text-link" href={generalEnquiryUrl} target="_blank" rel="noreferrer">
-              Ask us on WhatsApp <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div className="rental-faq__items">
-            <details>
-              <summary>How many mobile toilets do I need for my event?</summary>
-              <p>
-                As a rule of thumb, plan for 1 unit per 50–75 guests for a 4–6 hour event. For weddings and ruracios
-                with 150+ guests, we recommend pairing a 1+1 VIP trailer for main guests with 1–2 standard units.
-              </p>
-            </details>
-            <details>
-              <summary>Do VIP trailers need a water or electricity connection on-site?</summary>
-              <p>
-                No. Our VIP 1+1 trailers carry onboard fresh-water tanks and solar/battery LED lighting, so they work
-                even at remote gardens, farms, or tented venues.
-              </p>
-            </details>
-            <details>
-              <summary>How much does mobile toilet hire cost in Kenya?</summary>
-              <p>
-                Standard single units start from KSh 5,000 per day, while VIP 1+1 executive trailers start from KSh
-                15,000 per event. Long-term construction site hires receive discounted weekly and monthly rates.
-              </p>
-            </details>
-            <details>
-              <summary>How often are construction site toilets serviced?</summary>
-              <p>
-                Long-term site units are typically serviced weekly or bi-weekly by our vacuum truck, including waste
-                evacuation, pressure washing, chemical recharging, and tissue restocking.
-              </p>
-            </details>
-            <details>
-              <summary>Do you deliver outside Nairobi?</summary>
-              <p>
-                Yes. We regularly deliver to Kiambu, Kajiado, Machakos, Naivasha, Nakuru, Nyandarua, Mombasa, Kisumu,
-                and Eldoret. Share your location in the quote builder for exact transport pricing.
-              </p>
-            </details>
-          </div>
+      <section className="section" id="faq" aria-labelledby="faq-title">
+        <div className="wrap faq-layout">
+          <header className="section__head">
+            <h2 id="faq-title">Questions people ask</h2>
+            <p>
+              Something else?{" "}
+              <a href={whatsappLink(`Hello ${SITE.shortName}, I have a question about toilet hire.`)} target="_blank" rel="noreferrer">
+                Ask us on WhatsApp
+              </a>
+              .
+            </p>
+          </header>
+          <Faq items={FAQS} />
+          <FaqJsonLd items={FAQS} />
         </div>
       </section>
 
-      {/* CONTACT CTA */}
-      <section className="rental-contact" id="contact">
-        <div className="rental-container rental-contact__inner">
-          <div>
-            <p className="rental-eyebrow">Ready when you are</p>
-            <h2>Let&apos;s book your mobile toilets today.</h2>
-            <p>Send your date and location on WhatsApp, or call our dispatch desk directly.</p>
-          </div>
-          <div className="rental-contact__actions">
-            <a className="rental-button rental-button--light" href={quoteUrl} target="_blank" rel="noreferrer">
-              Message us on WhatsApp <span aria-hidden="true">→</span>
-            </a>
-            <a className="rental-contact__phone" href={`tel:${SITE.phoneTel}`}>
-              {SITE.phoneDisplay}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* FLOATING WHATSAPP BUTTON */}
-      <a
-        className="rental-float-wa"
-        href={generalEnquiryUrl}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat with LiamTech on WhatsApp"
-      >
-        WhatsApp Us →
-      </a>
-    </div>
+      <ClosingCta />
+    </>
   );
 }
