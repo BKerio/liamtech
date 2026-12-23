@@ -4,7 +4,8 @@ import prisma from "@/lib/prisma";
 /** Years for a model, derived from the year ranges of products that fit it (newest first). */
 export async function GET(req: Request) {
   const model = Number(new URL(req.url).searchParams.get("model"));
-  if (!Number.isInteger(model)) return NextResponse.json({ results: [] });
+  // Missing ?model= parses as 0 (which returned a made-up year list); out-of-range ids made Prisma throw.
+  if (!Number.isInteger(model) || model < 1 || model > 2_147_483_647) return NextResponse.json({ results: [] });
   const now = new Date().getFullYear();
   const ranges = await prisma.productVehicle.findMany({
     where: { modelId: model },
