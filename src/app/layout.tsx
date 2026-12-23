@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE.name,
     locale: "en_KE",
-    images: ["/static/img/photos/hero-trailer.jpg"],
+    images: ["/static/img/kenya/nairobi-skyline.jpg"],
   },
   alternates: { canonical: "/" },
 };
@@ -50,7 +50,7 @@ const business = {
   description,
   url: SITE.url,
   telephone: SITE.phoneTel,
-  image: `${SITE.url}/static/img/photos/hero-trailer.jpg`,
+  image: `${SITE.url}/static/img/kenya/nairobi-skyline.jpg`,
   address: { "@type": "PostalAddress", addressLocality: SITE.city, addressCountry: SITE.country },
   areaServed: SERVICE_AREAS.map((a) => a.region),
   ...(SITE.email ? { email: SITE.email } : {}),

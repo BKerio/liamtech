@@ -1,12 +1,14 @@
-import type { Sector } from "@/lib/content";
+import { photoFor, type Sector } from "@/lib/content";
 import { SITE, whatsappLink } from "@/lib/site";
 import Glyph from "./Glyph";
 import PageHead from "./PageHead";
 import Faq, { FaqJsonLd } from "./Faq";
 import ClosingCta from "./ClosingCta";
 import ToiletCalculator from "./ToiletCalculator";
+import PhotoCredit from "./PhotoCredit";
 
 export default function SectorPage({ sector }: { sector: Sector }) {
+  const credit = photoFor(sector.image);
   return (
     <>
       <PageHead crumbs={[{ label: sector.name }]} title={sector.title} lede={sector.intro} />
@@ -15,6 +17,7 @@ export default function SectorPage({ sector }: { sector: Sector }) {
         <div className="wrap sector-detail">
           <figure className="sector-detail__media">
             <img src={sector.image} alt={sector.alt} width={1400} height={1050} />
+            {credit && <PhotoCredit photo={credit} />}
           </figure>
           <div className="sector-detail__points">
             {sector.points.map((p) => (

@@ -1,9 +1,10 @@
-import { FAQS, RATE_CARD, SECTORS, SERVICE_AREAS, UNITS } from "@/lib/content";
+import { FAQS, HERO_PHOTOS, photoFor, RATE_CARD, SECTORS, SERVICE_AREAS, UNITS } from "@/lib/content";
 import { SITE, whatsappLink } from "@/lib/site";
 import Glyph from "@/components/site/Glyph";
 import ToiletCalculator from "@/components/site/ToiletCalculator";
 import Faq, { FaqJsonLd } from "@/components/site/Faq";
 import ClosingCta from "@/components/site/ClosingCta";
+import PhotoCredit from "@/components/site/PhotoCredit";
 
 const STEPS = [
   {
@@ -32,49 +33,70 @@ export default function HomePage() {
   const sectors = [SECTORS.events, SECTORS.construction];
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero__grid">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero__slides">
+          {HERO_PHOTOS.map((p, i) => (
+            <figure className="hero__slide" key={p.slug} style={{ "--i": i } as React.CSSProperties}>
+              <img
+                src={`/static/img/kenya/${p.slug}.jpg`}
+                alt={p.alt}
+                width={2000}
+                height={1333}
+                fetchPriority={i === 0 ? "high" : "low"}
+                style={p.position ? { objectPosition: p.position } : undefined}
+              />
+              <figcaption>
+                {p.place} · Photo: {p.artist}, {p.license}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="wrap hero__inner">
           <div className="hero__copy">
-            <p className="kicker">Mobile toilet hire · {SITE.city} and across Kenya</p>
-            <h1 className="hero__title">Clean toilets, on site before your first guest arrives.</h1>
+            <p className="hero__kicker">Mobile toilet hire · {SITE.city} and across Kenya</p>
+            <h1 className="hero__title" id="hero-title">
+              Clean toilets, on site before your first guest arrives.
+            </h1>
             <p className="hero__lede">
-              VIP trailers, standard portable toilets and handwash stations for weddings, events and construction
-              sites. Delivered, serviced and collected by our own crew.
+              VIP trailers, standard portable toilets and handwash stations for weddings, ruracios, events and
+              construction sites. Delivered, serviced and collected by our own crew.
             </p>
             <div className="hero__actions">
-              <a className="btn btn--solid btn--lg" href="/contact/#quote">
+              <a className="btn btn--accent btn--lg" href="/contact/#quote">
                 Get a quote <Glyph name="arrow" />
               </a>
-              <a className="btn btn--line btn--lg" href={`tel:${SITE.phoneTel}`}>
+              <a className="btn btn--ghost-light btn--lg" href={`tel:${SITE.phoneTel}`}>
                 <Glyph name="phone" /> {SITE.phoneDisplay}
               </a>
             </div>
-            <dl className="hero__facts">
-              <div>
-                <dt>Same-day</dt>
-                <dd>dispatch within Nairobi</dd>
-              </div>
-              <div>
-                <dt>Attendants</dt>
-                <dd>on site for events</dd>
-              </div>
-              <div>
-                <dt>NEMA-compliant</dt>
-                <dd>waste disposal</dd>
-              </div>
-            </dl>
           </div>
-          <figure className="hero__media">
-            <img
-              src="/static/img/photos/hero-trailer.jpg"
-              alt="Two toilet trailers parked on a lawn beside wedding marquees"
-              width={1400}
-              height={1050}
-              fetchPriority="high"
-            />
-          </figure>
         </div>
       </section>
+
+      <div className="wrap hero-bar-wrap">
+        <dl className="hero-bar">
+          <div>
+            <dt>Same-day</dt>
+            <dd>dispatch within Nairobi</dd>
+          </div>
+          <div>
+            <dt>Attendants</dt>
+            <dd>on site for events</dd>
+          </div>
+          <div>
+            <dt>NEMA-compliant</dt>
+            <dd>waste disposal</dd>
+          </div>
+          <div className="hero-bar__cta">
+            <dt>Not sure how many?</dt>
+            <dd>
+              <a className="text-link" href="#calculator">
+                Use the calculator <Glyph name="arrow" size={16} />
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       <section className="section" id="units" aria-labelledby="units-title">
         <div className="wrap">
@@ -134,7 +156,10 @@ export default function HomePage() {
           <div className="sector-grid">
             {sectors.map((s) => (
               <article className="sector" key={s.slug}>
-                <img src={s.image} alt={s.alt} loading="lazy" width={1280} height={960} />
+                <figure className="sector__media">
+                  <img src={s.image} alt={s.alt} loading="lazy" width={1280} height={960} />
+                  {photoFor(s.image) && <PhotoCredit photo={photoFor(s.image)!} />}
+                </figure>
                 <div className="sector__body">
                   <h3>{s.name}</h3>
                   <p>{s.intro}</p>

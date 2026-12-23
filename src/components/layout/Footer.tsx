@@ -77,7 +77,9 @@ export default function Footer() {
           <span>
             © {year} {SITE.legalName}
           </span>
-          <span>{SITE.city}, Kenya</span>
+          <span>
+            {SITE.city}, Kenya · <a href="/credits/">Photo credits</a>
+          </span>
         </div>
       </footer>
 

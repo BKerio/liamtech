@@ -161,8 +161,8 @@ export const SECTORS: Record<Sector["slug"], Sector> = {
     title: "Toilets for weddings, ruracios and events",
     intro:
       "Guests notice the toilets. We deliver early, place the units where people can find them without walking past the high table, and keep them clean until the last guest leaves.",
-    image: "/static/img/photos/forest-event.jpg",
-    alt: "Two-cabin toilet trailer parked on grass beside event tents",
+    image: "/static/img/kenya/naivasha-grounds.jpg",
+    alt: "Open grass grounds under acacia trees in Naivasha",
     points: [
       {
         title: "Set up before your caterers",
@@ -209,8 +209,8 @@ export const SECTORS: Record<Sector["slug"], Sector> = {
     title: "Site toilets that stay clean all project long",
     intro:
       "A site toilet only works if it is emptied on time. We place units where your crew can reach them, then service them on a fixed schedule for as long as the job runs.",
-    image: "/static/img/photos/construction-site.jpg",
-    alt: "Large construction site with cranes and excavators",
+    image: "/static/img/kenya/nairobi-construction.jpg",
+    alt: "Building going up in central Nairobi, with a yellow tower crane",
     points: [
       {
         title: "A fixed service day",
@@ -290,3 +290,74 @@ export const FAQS = [
     a: "Yes. We supply new and refurbished portable toilets and can arrange trailers for schools, farms and estates. Ask us for current stock.",
   },
 ];
+
+/** Kenyan photos from Wikimedia Commons. Their licences require the credit shown on the page and on /credits/. */
+export type Photo = {
+  slug: string;
+  place: string;
+  alt: string;
+  artist: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+  position?: string;
+};
+
+export const PHOTOS: Record<string, Photo> = {
+  "nairobi-skyline": {
+    slug: "nairobi-skyline",
+    place: "Nairobi",
+    alt: "Nairobi city skyline at golden hour, seen from the KICC rooftop",
+    artist: "Lebu Ayiga",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Nairobi_skyline_from_the_KICC_rooftop_at_golden_hour.jpg",
+    position: "50% 60%",
+  },
+  "ceremony-dancer": {
+    slug: "ceremony-dancer",
+    place: "A Nairobi wedding",
+    alt: "Close-up of a traditional dancer's ankle bells on the grass at a wedding",
+    artist: "Antony Trivet",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Wedding_Photographers_In_Nairobi_By_Antony_Trivet-1158.jpg",
+    position: "60% 55%",
+  },
+  "nairobi-crane": {
+    slug: "nairobi-crane",
+    place: "Nairobi CBD",
+    alt: "Tower crane over a construction site in the Nairobi CBD",
+    artist: "Samuel Kiongo",
+    license: "CC0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Tower_crane_at_a_construction_site_in_Nairobi_CBD.jpg",
+    position: "50% 40%",
+  },
+  "naivasha-grounds": {
+    slug: "naivasha-grounds",
+    place: "Naivasha",
+    alt: "Open grass grounds under acacia trees in Naivasha",
+    artist: "Ninara",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Naivasha,_Kenya_(53533642622).jpg",
+  },
+  "nairobi-construction": {
+    slug: "nairobi-construction",
+    place: "Nairobi",
+    alt: "Building going up in central Nairobi, with a yellow tower crane",
+    artist: "SuaveKevinKariuki",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Construction_in_Nairobi.JPG",
+  },
+};
+
+/** The home page hero cross-fades through these, in order. */
+export const HERO_PHOTOS = ["nairobi-skyline", "ceremony-dancer", "nairobi-crane", "naivasha-grounds"].map((k) => PHOTOS[k]);
+
+/** The credited photo behind an image path, if it is one of ours from Commons. */
+export function photoFor(src: string): Photo | undefined {
+  return Object.values(PHOTOS).find((p) => src.endsWith(`/${p.slug}.jpg`));
+}
