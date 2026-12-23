@@ -2,7 +2,7 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { deleteReview, setReviewApproved } from "@/app/admin/actions";
-import { ActionButton, AdminHeader, Pager, one, type SP } from "@/components/admin/ui";
+import { ActionButton, AdminHeader, Pager, pageParam, type SP } from "@/components/admin/ui";
 
 export const metadata = { title: "Reviews" };
 const PER_PAGE = 25;
@@ -10,7 +10,7 @@ const PER_PAGE = 25;
 export default async function AdminReviews({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
+  const page = pageParam(sp.page);
   const [total, reviews] = await Promise.all([
     prisma.review.count(),
     prisma.review.findMany({

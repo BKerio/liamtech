@@ -5,6 +5,10 @@ import ConfirmButton from "./ConfirmButton";
 export type SP = Record<string, string | string[] | undefined>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** ?page= as a number from 1 to 10,000 (larger values overflow Prisma's skip). */
+export const pageParam = (v: string | string[] | undefined) =>
+  Math.min(10_000, Math.max(1, parseInt(one(v) ?? "1", 10) || 1));
+
 /** Page header with optional action buttons + the ?msg= / ?err= flash from server actions. */
 export function AdminHeader({
   title,
