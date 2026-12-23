@@ -41,6 +41,14 @@ const COUNTIES = [
   "Other Location in Kenya",
 ];
 
+const MAX_UNITS = 100;
+
+/** Whole number of units between 1 and MAX_UNITS; anything unparseable becomes 1. */
+function clampQuantity(value: string) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? Math.min(MAX_UNITS, Math.max(1, n)) : 1;
+}
+
 export default function QuoteBuilder() {
   const [occasion, setOccasion] = useState(OCCASIONS[0]);
   const [unitType, setUnitType] = useState(UNIT_TYPES[0].label);
@@ -55,7 +63,7 @@ export default function QuoteBuilder() {
     `Hello ${SITE.shortName}, I'd like a quote for mobile toilet hire:`,
     `• Occasion / Site: ${occasion}`,
     `• Unit Type: ${unitType}`,
-    `• Quantity: ${quantity} unit(s)`,
+    `• Quantity: ${clampQuantity(quantity)} unit(s)`,
     `• Duration: ${duration}`,
     `• Location: ${location}`,
     eventDate ? `• Date: ${eventDate}` : null,
@@ -102,9 +110,10 @@ export default function QuoteBuilder() {
           <input
             type="number"
             min={1}
-            max={100}
+            max={MAX_UNITS}
             value={quantity}
-            onChange={(e) => setQuantity(e.target.value || "1")}
+            onChange={(e) => setQuantity(e.target.value)}
+            onBlur={() => setQuantity(String(clampQuantity(quantity)))}
           />
         </label>
 
