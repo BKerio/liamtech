@@ -11,6 +11,7 @@ import { BANNER_PLACEMENTS, ORDER_STATUSES } from "@/lib/admin-constants";
 
 // Every action below starts with requireAdmin(): server actions are public POST endpoints,
 // so the page-level check in the admin layout is not enough on its own.
+// Deletes use deleteMany so a double-click or a stale tab doesn't crash on an already-removed row.
 
 // ───────────────────────────── helpers ─────────────────────────────
 
@@ -126,7 +127,7 @@ export async function saveProduct(form: FormData) {
 export async function deleteProduct(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.product.delete({ where: { id } });
+  if (id) await prisma.product.deleteMany({ where: { id } });
   done("/admin/products/", "Product deleted.");
 }
 
@@ -186,7 +187,7 @@ export async function deleteCategory(form: FormData) {
   ]);
   if (children || products)
     fail(back, `Can't delete: the category still has ${children} sub-categories and ${products} products. Move them first.`);
-  await prisma.category.delete({ where: { id } });
+  await prisma.category.deleteMany({ where: { id } });
   done(back, "Category deleted.");
 }
 
@@ -220,7 +221,7 @@ export async function deleteManufacturer(form: FormData) {
   if (!id) fail(back, "Missing brand.");
   const products = await prisma.product.count({ where: { manufacturerId: id } });
   if (products) fail(back, `Can't delete: ${products} products use this brand.`);
-  await prisma.manufacturer.delete({ where: { id } });
+  await prisma.manufacturer.deleteMany({ where: { id } });
   done(back, "Brand deleted.");
 }
 
@@ -261,7 +262,7 @@ export async function saveBanner(form: FormData) {
 export async function deleteBanner(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.banner.delete({ where: { id } });
+  if (id) await prisma.banner.deleteMany({ where: { id } });
   done("/admin/banners/", "Banner deleted.");
 }
 
@@ -282,7 +283,7 @@ export async function saveHomeSection(form: FormData) {
 export async function deleteHomeSection(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.homeSection.delete({ where: { id } });
+  if (id) await prisma.homeSection.deleteMany({ where: { id } });
   done("/admin/home/", "Section deleted.");
 }
 
@@ -322,7 +323,7 @@ export async function moveHomeSectionItem(form: FormData) {
 export async function removeHomeSectionItem(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.homeSectionItem.delete({ where: { id } });
+  if (id) await prisma.homeSectionItem.deleteMany({ where: { id } });
   done("/admin/home/", "Product removed from section.");
 }
 
@@ -353,7 +354,7 @@ export async function savePage(form: FormData) {
 export async function deletePage(form: FormData) {
   await requireAdmin();
   const slug = str(form, "slug");
-  if (slug) await prisma.page.delete({ where: { slug } });
+  if (slug) await prisma.page.deleteMany({ where: { slug } });
   done("/admin/pages/", "Page deleted.");
 }
 
@@ -405,7 +406,7 @@ export async function saveStore(form: FormData) {
 export async function deleteStore(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.store.delete({ where: { id } }); // orders keep their data (storeId → null)
+  if (id) await prisma.store.deleteMany({ where: { id } }); // orders keep their data (storeId → null)
   done("/admin/stores/", "Store deleted.");
 }
 
@@ -414,7 +415,7 @@ export async function deleteStore(form: FormData) {
 export async function deleteMessage(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.contactMessage.delete({ where: { id } });
+  if (id) await prisma.contactMessage.deleteMany({ where: { id } });
   done("/admin/messages/", "Message deleted.");
 }
 
@@ -422,13 +423,13 @@ export async function setReviewApproved(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
   const approved = str(form, "approved") === "true";
-  if (id) await prisma.review.update({ where: { id }, data: { approved } });
+  if (id) await prisma.review.updateMany({ where: { id }, data: { approved } });
   done("/admin/reviews/", approved ? "Review published." : "Review hidden.");
 }
 
 export async function deleteReview(form: FormData) {
   await requireAdmin();
   const id = int(form, "id");
-  if (id) await prisma.review.delete({ where: { id } });
+  if (id) await prisma.review.deleteMany({ where: { id } });
   done("/admin/reviews/", "Review deleted.");
 }
