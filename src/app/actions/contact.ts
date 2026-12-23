@@ -12,6 +12,8 @@ const contactSchema = z.object({
 });
 
 export async function sendContactMessage(_: FormState, form: FormData): Promise<FormState> {
+  // Honeypot: the "website" field is hidden from people, so only bots fill it in. Pretend success.
+  if (form.get("website")) return { message: "Thank you for your enquiry. We will get back to you shortly." };
   const parsed = contactSchema.safeParse({ name: form.get("name"), email: form.get("email"), body: form.get("body") });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors, values: echo(form) };
   await prisma.contactMessage.create({ data: parsed.data });
