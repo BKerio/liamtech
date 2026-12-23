@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -49,7 +49,7 @@ export default function Footer() {
                 <a href={`tel:${SITE.phoneTel}`}>Call: {SITE.phoneDisplay}</a>
               </li>
               <li>
-                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">
+                <a href={whatsappLink()} target="_blank" rel="noreferrer">
                   WhatsApp: +{SITE.whatsapp}
                 </a>
               </li>

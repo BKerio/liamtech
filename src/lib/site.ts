@@ -11,3 +11,8 @@ export const SITE = {
   /** Add LiamTech's profile URLs to show them in the footer (empty = hidden). */
   social: {} as Partial<Record<"facebook" | "twitter" | "linkedin" | "instagram" | "youtube", string>>,
 };
+
+/** wa.me link to the business WhatsApp number, optionally with a prefilled message. */
+export function whatsappLink(message?: string) {
+  return `https://wa.me/${SITE.whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}

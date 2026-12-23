@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 const OCCASIONS = [
   "Wedding / Ruracio",
@@ -73,7 +73,7 @@ export default function QuoteBuilder() {
     .filter(Boolean)
     .join("\n");
 
-  const whatsappHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
+  const whatsappHref = whatsappLink(message);
 
   return (
     <div className="rental-quote-card">

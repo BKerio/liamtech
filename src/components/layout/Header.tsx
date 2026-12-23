@@ -1,4 +1,4 @@
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export default function Header() {
   return (
@@ -8,7 +8,7 @@ export default function Header() {
           <span>Nairobi &amp; Nationwide Mobile Toilet Hire • Same-day dispatch available</span>
           <div>
             <a href={`tel:${SITE.phoneTel}`}>Call {SITE.phoneDisplay}</a>
-            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">
+            <a href={whatsappLink()} target="_blank" rel="noreferrer">
               WhatsApp us
             </a>
           </div>
