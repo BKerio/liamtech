@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function OrderPage(props: Props) {
   const params = await props.params;
   const user = await getCurrentUser();
-  if (!user) redirect(`/accounts/login/?next=/accounts/orders/${params.number}/`);
+  if (!user) redirect(`/accounts/login/?next=${encodeURIComponent(`/accounts/orders/${params.number}/`)}`);
   const order = await prisma.order.findFirst({
     where: { number: params.number, userId: user.id },
     include: { lines: true, store: true },
