@@ -38,6 +38,8 @@ export async function addReview(_: FormState, form: FormData): Promise<FormState
     email: form.get("email") || user?.email,
   });
   if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors, values: echo(form) };
+  const product = await prisma.product.findUnique({ where: { id: parsed.data.productId }, select: { id: true } });
+  if (!product) return { values: echo(form), message: "This product no longer exists." };
   await prisma.review.create({ data: { ...parsed.data, userId: user?.id } });
   return { message: "Thank you for reviewing this product" };
 }
