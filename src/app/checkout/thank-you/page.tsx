@@ -5,7 +5,13 @@ import prisma from "@/lib/prisma";
 import Breadcrumb from "@/components/Breadcrumb";
 import OrderSummary from "@/components/OrderSummary";
 
-export const metadata: Metadata = { title: "Order confirmation" };
+// The URL carries the customer's email: keep it out of search engines and out of the
+// Referer header sent to third parties (fonts, WhatsApp links, etc.).
+export const metadata: Metadata = {
+  title: "Order confirmation",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
 
 export default async function ThankYouPage(props: { searchParams: Promise<{ order?: string; email?: string }> }) {
   const searchParams = await props.searchParams;
