@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
 export async function GET(req: Request) {
-  const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
+  // Cap the length: every word becomes an ILIKE condition, so very long queries are just load.
+  const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 100);
   if (q.length < 2) return NextResponse.json({ suggestions: [] });
   const words = q.split(/\s+/).filter(Boolean).slice(0, 6);
   const [categories, products] = await Promise.all([
